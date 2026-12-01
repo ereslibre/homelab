@@ -10,6 +10,11 @@
     # One slot per profile below, so loading one never evicts the other.
     settings = {
       LLAMA_GUI_MODELS_MAX = 2;
+      # MiB the router keeps free on the GPU, evicting the least recently used
+      # model until a new one fits. The default (2048) leaves 989MiB beside
+      # the first profile below, which has 3037MiB free once loaded, and the
+      # second needs ~1090MiB. 1536 lets both stay, with ~1.9GiB really free.
+      LLAMA_GUI_MEMORY_MARGIN = 1536;
       # Every route (UI, API and the proxy clients use) rejects a Host that
       # looks public unless it is listed here, and this one is how ../llm.nix
       # and the browser reach hulk. Single-label names and IPs always pass.
@@ -47,15 +52,14 @@
         batch = 8192;
         ubatch = 8192;
         parallel = 1;
-        # On the CPU: the GPU is sized for the model above, and this one must
-        # never be what keeps it from loading.
-        ngl = "0";
-        # `ngl = 0` alone still puts 630MiB of compute buffers on the GPU.
-        # The router counts those against the memory margin it keeps free
-        # (2GiB), finds no room beside the model above, and evicts whichever
-        # of the two loaded first -- LLAMA_GUI_MODELS_MAX does not help.
-        # With no device at all it asks for no GPU memory.
-        extra_args = ["--device none"];
+        # On the GPU, beside the model above: ~430MiB of weights and ~660MiB
+        # of compute buffers. It only fits under LLAMA_GUI_MEMORY_MARGIN as
+        # set above; if the model above grows (a larger quant, more context),
+        # the router evicts whichever of the two loaded first, and this one
+        # has to go back to the CPU with `ngl = "0"` and
+        # `extra_args = ["--device none"]` (`ngl = 0` alone still puts the
+        # compute buffers on the GPU).
+        ngl = "all";
         load_at_start = true;
       };
     };
