@@ -16,9 +16,11 @@
       LLAMA_GUI_ALLOWED_HOSTS = "hulk.ereslibre.net";
     };
     profiles.${llm.model} = {
-      model = "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL";
+      # IQ4_XS (19.3GB), not Q4_K_M (21.9GB): with the mmproj and the context
+      # below, the larger quant does not fit in the 4090's 24GiB.
+      model = "hf.co/bartowski/Ornith-1.5-35B-A3B-GGUF:IQ4_XS";
       settings = {
-        name = "Qwen3.8 27B";
+        name = "Ornith 1.5 35B A3B";
         ctx_size = llm.contextLength;
         parallel = 1;
         ngl = "all";
@@ -26,7 +28,7 @@
         cache_type_k = "q8_0";
         cache_type_v = "q8_0";
         load_at_start = true;
-        # qwen3.5 is hybrid SSM/attention, so llama.cpp snapshots the recurrent
+        # The qwen3.5 family (this is qwen35moe) is hybrid SSM/attention, so llama.cpp snapshots the recurrent
         # state instead of rewinding it. Each checkpoint is ~150MiB here and
         # the default cap is 32 per slot -- 4.7GiB that accrues over a long
         # session, after the fit has already been sized.

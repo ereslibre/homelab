@@ -9,7 +9,7 @@
   # OpenAI-compatible endpoint, llama-gui's proxy in front of llama-server.
   baseUrl = "http://hulk.ereslibre.net:11434/v1";
   # The profile's alias, which is the `model` clients ask for.
-  model = "qwen3.8-27b";
+  model = "ornith-1.5-35b-a3b";
   # The profile's context size. Clients that assume more get their prompts
   # rejected or truncated by the server.
   contextLength = 131072;
