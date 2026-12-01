@@ -856,7 +856,8 @@ in {
             set -g @dracula-military-time true
             # Session name as its own (muted) powerline segment, left of the time one
             set -g @dracula-time-colors "gray white"
-            set -g @dracula-time-format "#S #[fg=#6272a4]#[fg=#f8f8f2]#[bg=#6272a4] %a %m/%d %H:%M"
+            # Unnamed sessions only have a number: label them so it doesn't look like a stray digit
+            set -g @dracula-time-format "#{?#{m/r:[^0-9],#S},#S,session #S} #[fg=#6272a4]#[fg=#f8f8f2]#[bg=#6272a4] %a %m/%d %H:%M"
           '';
         }
       ];
