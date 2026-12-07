@@ -77,13 +77,15 @@ in
               id = (import ../llm.nix).model;
               # Without `reasoning` pi sends no thinking control at all and
               # the model defaults to thinking on. Map pi's "off" to
-              # `reasoning_effort` "none". The chat template rejects anything
-              # above "high" with a 500.
+              # `reasoning_effort` "none", which llama.cpp turns into thinking
+              # off. Qwen4's chat template only knows "low", "high" and
+              # "xhigh", and llama.cpp rejects the rest.
               reasoning = true;
               thinkingLevelMap = {
                 off = "none";
-                xhigh = "high";
-                max = "high";
+                minimal = "low";
+                medium = "high";
+                max = "xhigh";
               };
               compat.supportsReasoningEffort = true;
               contextWindow = (import ../llm.nix).contextLength;

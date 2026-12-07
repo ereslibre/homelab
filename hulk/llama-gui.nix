@@ -30,11 +30,17 @@
       LLAMA_GUI_ALLOWED_HOSTS = "hulk.ereslibre.net";
     };
     profiles.${llm.model} = {
-      # IQ4_XS (19.3GB), not Q4_K_M (21.9GB): with the mmproj and the context
-      # below, the larger quant does not fit in the 4090's 24GiB.
-      model = "hf.co/bartowski/Ornith-1.5-35B-A3B-GGUF:IQ4_XS";
+      # Two files per quant: the model (19.4GB) and the n-gram table
+      # (per_layer_token_embd, 11.5GB), which stays in system RAM. Of the
+      # first, 18.6GB go to the GPU, as much as the Ornith IQ4_XS this
+      # replaces (18.5GB), so the decision model below still fits beside it.
+      # UD-IQ4_XS puts 19.6GB there (the MTP layer, ~0.5GB of each file, is
+      # not loaded without --mtp), which leaves ~2040MiB free: under
+      # LLAMA_GUI_MEMORY_MARGIN that is not enough for the second profile.
+      # Sized from the GGUF headers, not measured on the 4090 yet.
+      model = "hf.co/unsloth/Qwen4-35B-A3B-GGUF:UD-Q3_K_XL";
       settings = {
-        name = "Ornith 1.5 35B A3B";
+        name = "Qwen4 35B A3B";
         ctx_size = llm.contextLength;
         parallel = 1;
         ngl = "all";
@@ -42,11 +48,18 @@
         cache_type_k = "q8_0";
         cache_type_v = "q8_0";
         load_at_start = true;
-        # The qwen3.5 family (this is qwen35moe) is hybrid SSM/attention, so llama.cpp snapshots the recurrent
-        # state instead of rewinding it. Each checkpoint is ~150MiB here and
-        # the default cap is 32 per slot -- 4.7GiB that accrues over a long
-        # session, after the fit has already been sized.
-        extra_args = ["--ctx-checkpoints 8"];
+        # Qwen4 (qwen4exp), like the qwen3.5 family before it, is hybrid
+        # SSM/attention, so llama.cpp snapshots the recurrent state instead
+        # of rewinding it. Each checkpoint was ~150MiB with qwen35moe (not
+        # measured again) and the default cap is 32 per slot -- 4.7GiB that
+        # accrues over a long session, after the fit has already been sized.
+        #
+        # The override keeps the n-gram table off the GPU whatever `ngl`
+        # says, as the model card asks.
+        extra_args = [
+          "--ctx-checkpoints 8"
+          "--override-tensor per_layer_token_embd=CPU"
+        ];
       };
     };
     # A decision model (llama.cpp's /v1/systemone), 430MiB of ModernBERT.
