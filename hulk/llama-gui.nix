@@ -1,9 +1,18 @@
 # llama-gui in front of llama.cpp, serving what ../llm.nix describes.
-{
+{pkgs, ...}: {
   services.llama-gui = let
     llm = import ../llm.nix;
   in {
     enable = true;
+    # llama.cpp 1.1.1, the first release with qwen4_moe. nixos-unstable is
+    # still at 1.1.0; nixpkgs master has the bump (NixOS/nixpkgs 4e8fb7ec),
+    # whose hashes these are. Drop this once the channel has it: the build
+    # number in `llama-server --version` stays 1.1.0's until then.
+    llamaCppPackage = pkgs.pkgsCuda.llama-cpp.overrideAttrs (_: prev: {
+      version = "1.1.1";
+      src = prev.src.override {hash = "sha256-TbaztJwADE4M3BsdAQ/tz44UuzHWDRU6uWZWInzjgLw=";};
+      npmDepsHash = "sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=";
+    });
     host = "0.0.0.0";
     # The same port Ollama uses.
     port = 11434;
