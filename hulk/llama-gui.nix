@@ -31,13 +31,14 @@
     };
     profiles.${llm.model} = {
       # Two files per quant: the model (19.4GB) and the n-gram table
-      # (per_layer_token_embd, 11.5GB), which stays in system RAM. Of the
-      # first, 18.6GB go to the GPU, as much as the Ornith IQ4_XS this
-      # replaces (18.5GB), so the decision model below still fits beside it.
-      # UD-IQ4_XS puts 19.6GB there (the MTP layer, ~0.5GB of each file, is
-      # not loaded without --mtp), which leaves ~2040MiB free: under
-      # LLAMA_GUI_MEMORY_MARGIN that is not enough for the second profile.
-      # Sized from the GGUF headers, not measured on the 4090 yet.
+      # (per_layer_token_embd, 11.5GB), which stays in system RAM. On the
+      # 4090 it takes 17716MiB of weights, 1768MiB of context and 571MiB of
+      # compute, plus the mmproj: ~410MiB more than the Ornith IQ4_XS it
+      # replaced, so ~1050MiB stay free with the decision model below
+      # loaded too. That is under LLAMA_GUI_MEMORY_MARGIN: both stay when
+      # that one loads first, as at start, but loading it second evicts
+      # this one. UD-IQ4_XS needs ~1GiB more and does not fit with it;
+      # UD-IQ3_S needs ~1GiB less.
       model = "hf.co/unsloth/Qwen4-35B-A3B-GGUF:UD-Q3_K_XL";
       settings = {
         name = "Qwen4 35B A3B";
@@ -54,12 +55,11 @@
         # measured again) and the default cap is 32 per slot -- 4.7GiB that
         # accrues over a long session, after the fit has already been sized.
         #
-        # The override keeps the n-gram table off the GPU whatever `ngl`
-        # says, as the model card asks.
-        extra_args = [
-          "--ctx-checkpoints 8"
-          "--override-tensor per_layer_token_embd=CPU"
-        ];
+        # No `--override-tensor per_layer_token_embd=CPU` here, though the
+        # model card has it: llama.cpp already keeps input-layer tensors
+        # such as the n-gram table on the host, and llama-gui refuses an
+        # `=` in extra_args.
+        extra_args = ["--ctx-checkpoints 8"];
       };
     };
     # A decision model (llama.cpp's /v1/systemone), 430MiB of ModernBERT.
