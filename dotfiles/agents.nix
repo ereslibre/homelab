@@ -16,6 +16,9 @@ in
   lib.mkIf aiTools {
     home.file = skillFiles ".claude/skills" // skillFiles ".codex/skills";
 
+    # What `address-review` runs to find the comments Emacs took.
+    home.packages = [(import ./agent-review-file.nix {inherit pkgs;})];
+
     # Agents with a Home Manager module, fed the llm-agents build instead of the
     # nixpkgs one; the rest stay plain packages in packages.nix. These modules
     # only write config files for options that are set, so the agents' own

@@ -1,20 +1,28 @@
 ---
 name: address-review
-description: Work through the review notes in this worktree's AGENT_REVIEW.md
+description: Work through the review comments I left on this worktree from Emacs
 ---
 
-Read `AGENT_REVIEW.md` in the current working directory. It is a local scratch file that is never committed (it is ignored through the global gitignore), so do not involve git in finding or reading it: no `git rev-parse`, `git status`, `git log` or `git diff` for it. If it is missing or empty, say there is nothing to address and stop.
+Run `agent-review-file` from the current working directory. It prints the path of this worktree's review file: an org-mode scratch file that lives outside the repository, so it never shows up in git. If the file does not exist or has no `* TODO` entries, say there is nothing to address and stop.
 
-Each entry is a `## <file>:<lines> (<revision>)` heading, optionally a fenced excerpt of the code or diff hunk it is about, and my note. Line numbers may be stale: locate the spot by the excerpt, not the numbers.
+Each entry is a top-level heading: `* TODO <file>:<lines>`, `* TODO <file>` for a comment on a whole file, or `* TODO General` for one on the change as a whole. Under it:
 
-For each entry, in order:
+- a property drawer with `:FILE:` (relative to the worktree root), `:LINES:` and `:REVISION:`, which says what I was looking at: a diff range such as `main...HEAD`, a commit, staged or unstaged changes, or the working tree;
+- optionally a `#+begin_src` block with the code or diff lines the comment is about (lines org would misread are escaped with a leading comma);
+- my comment.
+
+Line numbers may be stale: locate the spot by the excerpt, not the numbers.
+
+For each `TODO` entry, in order:
 
 1. Address it in the code. Follow the repository's own rules (CLAUDE.md/AGENTS.md) as for any other change.
-2. Remove the entry from `AGENT_REVIEW.md` once it is resolved.
-3. If you disagree, the note is ambiguous, or it needs a decision from me, leave the entry in place and add a reply under it starting with `> **agent:**`. Do not guess.
+2. Delete the whole entry from the review file once it is resolved.
+3. If you disagree, the comment is ambiguous, or it needs a decision from me, do not guess: change its `TODO` to `QUESTION`, keep everything else, and add your reply at the end of the entry under a `** Agent` subheading.
 
-Never stage or commit `AGENT_REVIEW.md`. Do not commit your changes unless I ask.
+Entries already marked `QUESTION` are waiting for me; leave them alone. When I have answered one I set it back to `TODO`, so read the whole entry, earlier replies included.
 
-Finish with a short summary: which entries you resolved, and which you left open and why.
+When no entries are left, delete the review file itself. Do not commit your changes unless I ask.
+
+Finish with a short summary: which entries you resolved, and which you turned into questions and why.
 
 Additional instructions, if any: $ARGUMENTS
