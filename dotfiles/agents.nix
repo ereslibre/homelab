@@ -56,8 +56,7 @@ in
         };
       };
       codex = {
-        # FIXME: disable temporarily as it's failing now
-        enable = false;
+        enable = true;
         package = agents.codex;
       };
       opencode = {
