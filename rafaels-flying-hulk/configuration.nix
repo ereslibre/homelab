@@ -91,7 +91,7 @@ in {
       enable = true;
       enableZshIntegration = true;
       extraFlags = ["--ignore-missing" "--quiet"];
-      keys = ["id_ed25519" "id_rsa"];
+      keys = ["id_mldsa44_ed25519" "id_ed25519" "id_rsa"];
     };
   };
 
