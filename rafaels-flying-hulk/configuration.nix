@@ -106,6 +106,7 @@ in {
   networking.knownNetworkServices = [
     "Dell Universal Dock D6000"
     "USB 10/100/1000 LAN"
+    "USB 10/100/1G/2.5G LAN"
     "VM network interface"
     "USB 10/100 LAN"
     "Dell Universal Hybrid Video Doc"
