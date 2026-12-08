@@ -697,6 +697,14 @@ in {
           HostName = "${host}.ereslibre.net";
         };
       };
+      # Host keys of the long-lived machines, so that a first connection
+      # to them is never trusted blindly.
+      pinnedKnownHosts = pkgs.writeText "ssh-known-hosts" ''
+        hulk,hulk.ereslibre.net,hulk.lab.ereslibre.local,10.0.4.20 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG7LVYEeuJKdK8ZGXwLGZxHaiCQNi107DdKl4CiJE8rC
+        nuc-1,nuc-1.ereslibre.net,nuc-1.lab.ereslibre.local,10.0.4.30 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII/YhT59kJZ0e1tACS5OiNA4UljC5QunhvIuPYUEN3G0
+        nuc-2,nuc-2.ereslibre.net,nuc-2.lab.ereslibre.local,10.0.4.31 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIADBpf5QOhH1HTHeRXlRm6VGwh4udok3BhnNaY8+geL/
+        nuc-3,nuc-3.ereslibre.net,nuc-3.lab.ereslibre.local,10.0.4.32 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILLA2L7OllSpTLYLdzuJQ5vRdIrBDPT1tbtroy5+lU0K
+      '';
     in {
       enable = true;
       enableDefaultConfig = false;
@@ -730,15 +738,17 @@ in {
           "Match originalhost hulk,hulk.ereslibre.net,nuc-1,nuc-1.ereslibre.net,nuc-2,nuc-2.ereslibre.net,nuc-3,nuc-3.ereslibre.net tagged gpg" = lib.mkIf isDarwin {
             RemoteForward = "/run/user/1000/gnupg/S.gpg-agent /Users/${username}/.gnupg/S.gpg-agent.extra";
           };
-          "10.0.1.*".StrictHostKeyChecking = "no";
-          "10.0.2.*".StrictHostKeyChecking = "no";
-          "10.0.3.*".StrictHostKeyChecking = "no";
-          "10.0.4.*".StrictHostKeyChecking = "no";
-          "192.168.*".StrictHostKeyChecking = "no";
+          # Trust a LAN address the first time it is seen, and refuse it
+          # if its key changes afterwards (`ssh-keygen -R <address>` after
+          # a reinstall).
+          "10.0.1.* 10.0.2.* 10.0.3.* 10.0.4.* 192.168.*".StrictHostKeyChecking = "accept-new";
+          # Forward the agent only to our own machines. `Host` matches the
+          # name as typed, so the short aliases are listed explicitly.
+          "hulk nuc-1 nuc-2 nuc-3 *.ereslibre.net *.curried.software *.pirate-salak.ts.net 10.*".ForwardAgent = true;
           "*" = {
             Compression = true;
-            ForwardAgent = true;
             ForwardX11 = false;
+            UserKnownHostsFile = "~/.ssh/known_hosts ${pinnedKnownHosts}";
             ServerAliveCountMax = 10;
             ServerAliveInterval = 20;
           };
