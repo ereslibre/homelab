@@ -33,6 +33,9 @@ It keeps the faces of the text around the comment out of it.")
 (defface ereslibre/review-line '((t :inherit secondary-selection :extend t))
   "Face for the lines a review comment is about.")
 
+(defface ereslibre/review-target '((t :inherit region :extend t))
+  "Face for what the review comment being written is about.")
+
 (defvar ereslibre/review-show-comments t
   "Whether buffers show the review comments about what they display.")
 
@@ -191,6 +194,30 @@ With WHOLE, anchor at the file rather than at lines of it."
         (list (car anchor) nil (nth 2 anchor) nil nil)
       anchor)))
 
+(defun ereslibre/review--target-span (anchor)
+  "Return the (BEG . END) positions in this buffer that ANCHOR stands for.
+That is what to point out while a comment on it is being written: the
+lines, the hunk or, for a whole file in a magit buffer, its heading."
+  (pcase-let ((`(,beg . ,end) (ereslibre/review--span))
+              (`(,file ,lines) anchor))
+    (cond ((not file) nil)
+          ((derived-mode-p 'magit-mode)
+           (let ((section (save-excursion (goto-char beg) (magit-current-section))))
+             (cond ((not lines)
+                    (while (and section (not (magit-section-match 'file section)))
+                      (setq section (oref section parent)))
+                    (and section
+                         (cons (oref section start)
+                               (or (oref section content) (oref section end)))))
+                   ((and (not (use-region-p))
+                         (magit-section-match 'hunk section)
+                         (< (point) (oref section content)))
+                    (cons (oref section start) (oref section end)))
+                   (t (cons beg (min (1+ end) (point-max)))))))
+          ((derived-mode-p 'dired-mode)
+           (cons (line-beginning-position) (min (1+ (line-end-position)) (point-max))))
+          (lines (cons beg (min (1+ end) (point-max)))))))
+
 (defun ereslibre/review--title (file lines)
   "Return the title of an entry about LINES of FILE."
   (cond ((not file) "General")
@@ -202,6 +229,14 @@ With WHOLE, anchor at the file rather than at lines of it."
 
 (defvar-local ereslibre/review--target nil
   "The (REVIEW ROOT ANCHOR) the comment being composed is for.")
+
+(defvar-local ereslibre/review--target-overlay nil
+  "The overlay pointing out what the comment being composed is about.")
+
+(defun ereslibre/review--drop-target-overlay ()
+  "Stop pointing out what the comment being composed is about."
+  (when (overlayp ereslibre/review--target-overlay)
+    (delete-overlay ereslibre/review--target-overlay)))
 
 (defvar-keymap ereslibre/review-compose-mode-map
   "C-c C-c" #'ereslibre/review-compose-finish
@@ -221,7 +256,15 @@ argument WHOLE it is about the file rather than about lines of it."
   (interactive "P")
   (let* ((root (ereslibre/review-root))
          (anchor (ereslibre/review--anchor whole))
-         (target (list (ereslibre/review-file root) root anchor)))
+         (target (list (ereslibre/review-file root) root anchor))
+         ;; The region goes away below: keep what it covered in sight for as
+         ;; long as the comment is being written.
+         (span (ereslibre/review--target-span anchor))
+         (overlay (and span (make-overlay (car span) (cdr span)))))
+    (when overlay
+      (overlay-put overlay 'face 'ereslibre/review-target)
+      (overlay-put overlay 'priority 100)
+      (overlay-put overlay 'evaporate t))
     (deactivate-mark)
     (pop-to-buffer (generate-new-buffer "*review comment*")
                    '(display-buffer-below-selected (window-height . 10)))
@@ -229,7 +272,9 @@ argument WHOLE it is about the file rather than about lines of it."
     (let ((envrc-global-modes nil))
       (org-mode))
     (ereslibre/review-compose-mode 1)
+    (add-hook 'kill-buffer-hook #'ereslibre/review--drop-target-overlay nil t)
     (setq ereslibre/review--target target
+          ereslibre/review--target-overlay overlay
           header-line-format
           (format " Comment on %s -- C-c C-c to save, C-c C-k to discard"
                   (ereslibre/review--title (car anchor) (cadr anchor))))))

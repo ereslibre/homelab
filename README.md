@@ -74,8 +74,10 @@ the worktree's buffers, which also stops its language server.
 ### Commenting
 
 `C-c m w n` writes a comment. It opens a small org buffer: `C-c C-c`
-saves it, `C-c C-k` discards it. What the comment is about depends on
-where point is:
+saves it, `C-c C-k` discards it. While it is open, what the comment is
+about stays highlighted in the buffer it was taken from, and is named in
+the header of the comment buffer. What that is depends on where point
+is:
 
 | Where                               | The comment is about                 |
 | ----------------------------------- | ------------------------------------ |
