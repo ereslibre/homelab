@@ -102,11 +102,41 @@ about the file as a whole.
 | Key         | What it does                                                      |
 | ----------- | ----------------------------------------------------------------- |
 | `C-c m w n` | Comment on what point is on (see above)                           |
-| `C-c m w o` | Open the worktree's review file                                   |
+| `C-c m w o` | Open the worktree's review file, at the comment point is on       |
+| `C-c m w x` | Delete the comment point is on                                    |
 | `C-c m w k` | Discard the worktree's review file                                |
+| `C-c m w ]` | Move to the next comment shown in the buffer                      |
+| `C-c m w [` | Move to the previous one                                          |
+| `C-c m w t` | Hide the comments shown in buffers, or show them again            |
 
-Open comments are listed in the status buffer under "Review comments";
-`RET` on that section opens the file and `k` discards it.
+### Seeing what was commented
+
+Open comments are shown where they belong. In magit diffs (the status
+buffer included) and in file and blob buffers, the lines a comment is
+about are highlighted and the comment sits in a box right below them,
+with its state, what it is about and the revision it was taken on. A
+comment on a whole file is under the file's heading in a diff, and at
+the top of the file itself. In graphical frames the lines are marked in
+the fringe as well.
+
+A comment is placed by its excerpt, like the agent does, and by its line
+numbers when the excerpt is not there: one taken on `main...HEAD` also
+shows in the diff of the unstaged changes and in the file, as long as
+the lines exist there. Collapsing a hunk or a file hides its comments.
+
+The status buffer lists all of them under "Review comments", comments on
+the change as a whole included, which have no lines to be shown on:
+
+| Key   | Where           | What it does                                     |
+| ----- | --------------- | ------------------------------------------------ |
+| `TAB` | a comment       | Unfold the whole comment                         |
+| `RET` | a comment       | Visit the code it is about                       |
+| `k`   | a comment       | Delete it                                        |
+| `RET` | section heading | Open the review file                             |
+| `k`   | section heading | Discard the review file                          |
+
+All of it follows the review file: comments go away as the agent
+resolves them, and come back as `QUESTION` with its reply in the box.
 
 ### Handing over to the agent
 
