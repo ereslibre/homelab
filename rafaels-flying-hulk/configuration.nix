@@ -101,7 +101,7 @@ in {
     shell = pkgs.zsh;
   };
 
-  networking.search = ["ereslibre.net" "ereslibre.local" "pirate-salak.ts.net"];
+  networking.search = ["lab.ereslibre.local" "ereslibre.net" "ereslibre.local" "pirate-salak.ts.net"];
 
   networking.knownNetworkServices = [
     "Dell Universal Dock D6000"
