@@ -231,18 +231,25 @@ in {
           :custom
           (tab-bar-show nil))
 
-        (defun ereslibre/review-worktree (dir)
-          "Open worktree DIR in its own tab, showing its diff against its target."
+        (defun ereslibre/review-worktree (dir &optional hide-tests)
+          "Open worktree DIR in its own tab, showing its diff against its target.
+        With a prefix argument (HIDE-TESTS), the diff starts with its tests
+        collapsed; `C-c m w h' toggles that in the diff later on."
           (interactive
            (list (completing-read "Worktree: "
-                                  (mapcar #'car (magit-list-worktrees)) nil t)))
-          (let ((name (file-name-nondirectory (directory-file-name dir))))
+                                  (mapcar #'car (magit-list-worktrees)) nil t)
+                 current-prefix-arg))
+          (let ((name (file-name-nondirectory (directory-file-name dir)))
+                (default-directory (file-name-as-directory dir)))
             (if (member name (mapcar (lambda (tab) (alist-get 'name tab)) (tab-bar-tabs)))
-                (tab-bar-switch-to-tab name)
+                (progn
+                  (tab-bar-switch-to-tab name)
+                  (when-let* ((diff (magit-get-mode-buffer 'magit-diff-mode)))
+                    (ereslibre/review-hide-tests-in diff hide-tests)))
               (tab-bar-new-tab)
               (tab-bar-rename-tab name)
-              (let ((default-directory (file-name-as-directory dir)))
-                (magit-status-setup-buffer dir)
+              (magit-status-setup-buffer dir)
+              (let ((ereslibre/review-hide-tests-next hide-tests))
                 (magit-diff-range (concat (ereslibre/worktree-target) "...HEAD"))))))
         (global-set-key (kbd "C-c m w r") #'ereslibre/review-worktree)
 
@@ -315,6 +322,8 @@ in {
         ;; skill. See assets/emacs/agent-review.el.
         (setq ereslibre/review-file-command "${lib.getExe (import ./agent-review-file.nix {inherit pkgs;})}")
         (load "${./assets/emacs/agent-review.el}")
+        ;; `C-u C-c m w r', or `C-c m w h' in a diff: collapse the tests.
+        (load "${./assets/emacs/review-hide-tests.el}")
 
         (use-package yasnippet
           :demand t

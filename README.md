@@ -49,13 +49,14 @@ in [`dotfiles/programs.nix`](dotfiles/programs.nix) and
 
 ### Opening a worktree
 
-| Key         | What it does                                                                |
-| ----------- | --------------------------------------------------------------------------- |
-| `C-c m w r` | Pick a worktree and open it in its own tab: status, and diff against target |
-| `C-c m w d` | Diff of the current worktree against its target (`C-u`: pick the worktree)  |
-| `C-c m w l` | Commits the current worktree has on top of its target (`C-u`: pick it)      |
-| `C-c m w v` | Status of another worktree (`magit-worktree-status`)                        |
-| `C-c m w w` | Create, move or delete worktrees (`magit-worktree`)                         |
+| Key             | What it does                                                                |
+| --------------- | --------------------------------------------------------------------------- |
+| `C-c m w r`     | Pick a worktree and open it in its own tab: status, and diff against target |
+| `C-u C-c m w r` | The same, with the tests in the diff collapsed (see below)                  |
+| `C-c m w d`     | Diff of the current worktree against its target (`C-u`: pick the worktree)  |
+| `C-c m w l`     | Commits the current worktree has on top of its target (`C-u`: pick it)      |
+| `C-c m w v`     | Status of another worktree (`magit-worktree-status`)                        |
+| `C-c m w w`     | Create, move or delete worktrees (`magit-worktree`)                         |
 
 The target is the branch the worktree's branch sits on: the remote's
 default branch, or the branch of another worktree if it is stacked on
@@ -70,6 +71,26 @@ the worktree's buffers, which also stops its language server.
 | ----------------- | ------------ | ---------------------------------------------------- |
 | `RET`             | diff         | Visit the file as of that revision (a blob, to read) |
 | `C-RET` / `C-j`   | diff or blob | Visit the worktree file (with direnv and lsp)        |
+| `C-c m w h`       | any magit    | Collapse the tests, or show them again               |
+
+To read what the change does before how it is tested, collapse the
+tests: open the worktree with `C-u C-c m w r`, or press `C-c m w h` in
+any magit buffer (` -tests` shows in the mode line while it is on).
+Collapsed, they still show their heading, and `TAB` opens one; it stays
+open across refreshes. Collapsed are:
+
+- test files, by path: `tests/`, `__tests__/`, `*_test.go`,
+  `test_*.py`, `*.test.ts`, `*.spec.js`, ... (the list is
+  `ereslibre/review-test-file-regexps`);
+- hunks that only add or remove lines inside tests that live next to the
+  code. Rust's `#[cfg(test)]` modules and `#[test]`, `#[tokio::test]`,
+  ... functions are found with tree-sitter on both sides of the diff;
+  blank lines don't count. Other languages can be added to
+  `ereslibre/review-test-ranges-functions`;
+- files whose hunks are all like that.
+
+`C-c m w h` lays the files and hunks out again, so ones opened or closed
+by hand go back to how they start.
 
 ### Commenting
 
