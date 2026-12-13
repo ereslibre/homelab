@@ -770,7 +770,10 @@ in {
     starship = {
       enable = true;
       enableZshIntegration = true;
-      settings = {kubernetes = {disabled = false;};};
+      settings = {
+        gcloud = {format = "on [$symbol$active]($style) ";};
+        kubernetes = {disabled = false;};
+      };
     };
     tmux = {
       enable = true;
