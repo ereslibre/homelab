@@ -57,11 +57,11 @@
         "nixpkgs-stable": "nixpkgs-stable"
       },
       "locked": {
-        "lastModified": 1798404947,
-        "narHash": "sha256-MPO6oOtOyKaRnBWXsfmPVV5MLuTxfE+9s8a/4fdae5I=",
+        "lastModified": 1798483021,
+        "narHash": "sha256-uAqHFb+0CWE/QmzkxtRH1eCkyhZ3VxOLy7r9C/aNYrk=",
         "owner": "nix-community",
         "repo": "emacs-overlay",
-        "rev": "657504c6a4203cc8885921eeb0e4120f05b9bb5d",
+        "rev": "5f36eada47f10849aad7c916b1cfcb2e5a54d9dd",
         "type": "github"
       },
       "original": {
@@ -134,11 +134,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798411770,
-        "narHash": "sha256-Fq6dx5k1qIfEomYQ8AI6b6bGb654LTu9h2vHEw7RZeE=",
+        "lastModified": 1798514847,
+        "narHash": "sha256-3JEi7V0iguDOFAt252uRymEme2RdtOt9zOkLywt3ktw=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "3162f22b2dec3fb49ae04d8b03f50a3cc251f086",
+        "rev": "eb92f53d53ba13dfb5066c8441e845a808005fd5",
         "type": "github"
       },
       "original": {
@@ -202,11 +202,11 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1798431584,
-        "narHash": "sha256-J2tTnOhIxEk021mAranxNY6mC247Y0NgMwEJjRXYt94=",
+        "lastModified": 1798522957,
+        "narHash": "sha256-I6fHQnTrP+MpzPe6I4J5GPG6q0X97nDkQJabH5XwnXs=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "9380e09375d8979d0f10c3f59be29fc4bc6ce946",
+        "rev": "8ecf550363a1c57ab2aa29f34d4bea903b694d4a",
         "type": "github"
       },
       "original": {
@@ -243,11 +243,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798120042,
-        "narHash": "sha256-OF24AGNBAzo46raRPbYagAlIXutoG8zq9kwn0zvukt0=",
+        "lastModified": 1798434492,
+        "narHash": "sha256-A9vMSKKByiVxMSOTF5G2j41/QRfhVa3Vaa6WtvkOmMc=",
         "owner": "LnL7",
         "repo": "nix-darwin",
-        "rev": "01dde221faa09bec1d8a34520c7dfba645eacb13",
+        "rev": "2f904fcb274fc2a2e3b297779c995e099ec3375e",
         "type": "github"
       },
       "original": {
@@ -259,11 +259,11 @@
     "nixomatic-skill": {
       "flake": false,
       "locked": {
-        "lastModified": 1797511733,
-        "narHash": "sha256-BJCHALq5UTzsIdv6+751rYVGtfRq33N0fPRC6E6jXSw=",
+        "lastModified": 1798476587,
+        "narHash": "sha256-xOOXS4DDzXwVfejdhJ4T/6X5jIoBpT1uDQPDA1RKXUQ=",
         "owner": "curriedsoftware",
         "repo": "nixomatic-skill",
-        "rev": "b1c2ad4b7ab7b592555a95bd56ec0e528373fe3c",
+        "rev": "222c79c0e972dfcffdea3a543590476c6948a084",
         "type": "github"
       },
       "original": {
