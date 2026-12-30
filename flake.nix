@@ -48,10 +48,10 @@
       url = "github:astro/microvm.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # No `inputs.nixpkgs.follows` on purpose: cache.numtide.com only holds
+    # what is built against llm-agents' own nixpkgs pin, so following ours
+    # would compile every agent locally (and break when ours moves ahead).
+    llm-agents.url = "github:numtide/llm-agents.nix";
     nix-darwin = {
       url = "github:LnL7/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -91,10 +91,6 @@
     # `nixpkgs.overlays` below — keep it single-sourced so the two
     # never drift.
     overlays = [
-      # nixpkgs dropped `buildGo125Module` but sops-nix's
-      # sops-install-secrets still asks for it. Remove once
-      # https://github.com/Mic92/sops-nix/pull/984 lands.
-      (_final: prev: {buildGo125Module = prev.buildGoModule;})
       # libvirt-python's test suite (run against the in-memory
       # `test:///default` driver) is flaky on darwin — intermittent
       # "Unable to initialize libxml2 schema types" — which breaks
